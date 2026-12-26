@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Browser-in-the-Browser Attack — Safe Demo</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; margin: 0; background: #f4f6f8; color: #1a1a1a; }
+  header { background: #123; color: #fff; padding: 20px; }
+  header h1 { margin: 0 0 6px; font-size: 24px; }
+  main { max-width: 860px; margin: 0 auto; padding: 20px; }
+  .card { background: #fff; border-radius: 10px; padding: 18px 20px; margin-bottom: 18px; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  .warn { background: #fff3cd; border: 1px solid #e0c36a; }
+  #stage { position: relative; height: 420px; background: #dde5ec; border: 2px dashed #7a8a99; border-radius: 10px; overflow: hidden; }
+  #stageLabel { position: absolute; top: 8px; left: 12px; font-size: 13px; color: #445; }
+  #fakeWindow { position: absolute; top: 60px; left: 50%; transform: translateX(-50%); width: 340px; max-width: 90%; background: #fff; border-radius: 10px; box-shadow: 0 12px 32px rgba(0,0,0,.35); overflow: hidden; }
+  #fakeTitleBar { background: #e8eaed; padding: 8px 10px; cursor: move; user-select: none; display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  #fakeUrlBar { background: #fff; border: 1px solid #c9ced6; border-radius: 14px; padding: 4px 12px; flex: 1; color: #333; white-space: nowrap; overflow: hidden; }
+  #fakeBody { padding: 20px; text-align: center; position: relative; }
+  .watermark { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; transform: rotate(-18deg); font-weight: bold; color: rgba(200,0,0,.28); font-size: 20px; pointer-events: none; text-align: center; }
+  #fakeBody input { width: 90%; padding: 10px; margin: 6px 0; border: 1px solid #bbb; border-radius: 6px; }
+  #fakeBody button { width: 95%; padding: 10px; margin-top: 8px; background: #1a73e8; color: #fff; border: 0; border-radius: 6px; font-size: 15px; cursor: pointer; }
+  #dragResult { font-weight: bold; margin-top: 10px; min-height: 22px; }
+  .quiz label { display: block; margin: 8px 0; }
+  button.check { background: #123; color: #fff; border: 0; border-radius: 6px; padding: 10px 18px; font-size: 15px; cursor: pointer; }
+  footer { text-align: center; color: #667; padding: 18px; font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Browser-in-the-Browser Attack — Safe Demo</h1>
+  <div>Learn to spot a fake login popup. Nothing on this page collects data.</div>
+</header>
+<main>
+  <div class="card warn">
+    <strong>DEMO — DO NOT ENTER A REAL PASSWORD.</strong>
+    The login box below is a simulation. The inputs are disabled and the form sends nothing anywhere.
+  </div>
+  <div class="card">
+    <h2>1. This is what the attack looks like</h2>
+    <p>An attacker draws a fake browser window <em>inside</em> their webpage. The fake address bar shows a trusted name like <strong>accounts.google.com</strong>, but you are not on that site. If you type your password, it goes to the attacker.</p>
+    <div id="stage">
+      <div id="stageLabel">Attacker's webpage (the dashed area)</div>
+      <div id="fakeWindow">
+        <div id="fakeTitleBar">
+          <span class="dot" style="background:#f66"></span>
+          <span class="dot" style="background:#fc3"></span>
+          <span class="dot" style="background:#6c6"></span>
+          <span id="fakeUrlBar">🔒 accounts.google.com</span>
+        </div>
+        <div id="fakeBody">
+          <div class="watermark">DEMO — DO NOT ENTER<br>REAL PASSWORD</div>
+          <h3>Sign in</h3>
+          <form id="fakeForm">
+            <input type="email" placeholder="Email (disabled in demo)" disabled>
+            <input type="password" placeholder="Password (disabled in demo)" disabled>
+            <button type="submit">Next</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div id="dragResult"></div>
+  </div>
+  <div class="card">
+    <h2>2. The drag test</h2>
+    <p>Drag the fake window above by its grey title bar. Notice it can move around, but it <strong>cannot leave the dashed area</strong> — it is trapped inside the webpage.</p>
+    <p>A <strong>real</strong> login window is a separate window from your browser. You can drag it anywhere on your screen, even outside the browser. If a login popup cannot leave the page, it is fake. Close the tab and do not type anything.</p>
+  </div>
+  <div class="card">
+    <h2>3. Warning signs checklist</h2>
+    <ul>
+      <li>The login popup appeared after you clicked a link someone sent you.</li>
+      <li>Your password manager does <strong>not</strong> autofill — it only fills on the real domain.</li>
+      <li>The popup cannot be dragged outside the browser window.</li>
+      <li>The real address bar at the very top of your browser shows a different website than the popup claims.</li>
+      <li>You were rushed: "verify now", "brand deal expires today".</li>
+    </ul>
+  </div>
+  <div class="card quiz">
+    <h2>4. Quick quiz</h2>
+    <p>You get an email: "Brand promotion offer. Log in to accept." You click, and a Google login popup appears. What do you do?</p>
+    <label><input type="radio" name="q1" value="a"> Log in quickly so the deal does not expire.</label>
+    <label><input type="radio" name="q1" value="b"> Check the popup's address bar — it says google.com, so log in.</label>
+    <label><input type="radio" name="q1" value="c"> Close it. Open google.com myself in a new tab and check there.</label>
+    <p>A login popup will not drag outside the browser window. What does that mean?</p>
+    <label><input type="radio" name="q2" value="a"> It is fake — drawn inside the webpage. Do not type.</label>
+    <label><input type="radio" name="q2" value="b"> It is real, just small.</label>
+    <label><input type="radio" name="q2" value="c"> My mouse is broken.</label>
+    <button class="check" id="checkBtn" type="button">Check answers</button>
+    <div id="quizResult" style="margin-top:10px;font-weight:bold"></div>
+  </div>
+  <div class="card">
+    <h2>5. How to protect yourself</h2>
+    <ul>
+      <li>Never log in from a link someone sent you. Go to the site yourself.</li>
+      <li>Use a password manager — no autofill means wrong site.</li>
+      <li>Use passkeys where available. They cannot be typed into a fake page.</li>
+      <li>Turn on two-factor authentication (authenticator app or security key).</li>
+      <li>Run <code>detector.js</code> from this project on a suspicious page.</li>
+    </ul>
+  </div>
+</main>
+<footer>Educational demo by Md Mahbubul Alam. No data is collected.</footer>
+<script>
+(function () {
+  "use strict";
+  document.getElementById("fakeForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    alert("This is a demo. In a real attack, your password would now be sent to the attacker. Never log in from a link someone sent you.");
+  });
+  var win = document.getElementById("fakeWindow");
+  var bar = document.getElementById("fakeTitleBar");
+  var stage = document.getElementById("stage");
+  var result = document.getElementById("dragResult");
+  var dragging = false, offsetX = 0, offsetY = 0, triedEscape = false;
+  function startDrag(clientX, clientY) {
+    var rect = win.getBoundingClientRect();
+    var stageRect = stage.getBoundingClientRect();
+    win.style.transform = "none";
+    win.style.left = (rect.left - stageRect.left) + "px";
+    win.style.top = (rect.top - stageRect.top) + "px";
+    offsetX = clientX - rect.left;
+    offsetY = clientY - rect.top;
+    dragging = true;
+  }
+  function moveDrag(clientX, clientY) {
+    if (!dragging) return;
+    var stageRect = stage.getBoundingClientRect();
+    var x = clientX - stageRect.left - offsetX;
+    var y = clientY - stageRect.top - offsetY;
+    var maxX = stage.clientWidth - win.offsetWidth;
+    var maxY = stage.clientHeight - win.offsetHeight;
+    if (x < 0 || y < 0 || x > maxX || y > maxY) triedEscape = true;
+    x = Math.max(0, Math.min(x, maxX));
+    y = Math.max(0, Math.min(y, maxY));
+    win.style.left = x + "px";
+    win.style.top = y + "px";
+    if (triedEscape) {
+      result.textContent = "See? The fake window cannot leave the webpage. A real login window can be dragged anywhere on your screen.";
+      result.style.color = "#b00";
+    }
+  }
+  bar.addEventListener("mousedown", function (e) { startDrag(e.clientX, e.clientY); });
+  document.addEventListener("mousemove", function (e) { moveDrag(e.clientX, e.clientY); });
+  document.addEventListener("mouseup", function () { dragging = false; });
+  bar.addEventListener("touchstart", function (e) { startDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+  document.addEventListener("touchmove", function (e) { moveDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+  document.addEventListener("touchend", function () { dragging = false; });
+  document.getElementById("checkBtn").addEventListener("click", function () {
+    var q1 = document.querySelector("input[name='q1']:checked");
+    var q2 = document.querySelector("input[name='q2']:checked");
+    var out = document.getElementById("quizResult");
+    if (!q1 || !q2) { out.textContent = "Please answer both questions."; out.style.color = "#b00"; return; }
+    var score = (q1.value === "c" ? 1 : 0) + (q2.value === "a" ? 1 : 0);
+    if (score === 2) { out.textContent = "Correct, 2/2. You can spot this attack."; out.style.color = "green"; }
+    else { out.textContent = "Score " + score + "/2. Remember: never log in from a sent link, and a popup that cannot leave the page is fake."; out.style.color = "#b00"; }
+  });
+})();
+</script>
+</body>
+</html>
